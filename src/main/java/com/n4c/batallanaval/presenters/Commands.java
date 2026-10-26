@@ -8,17 +8,17 @@ public class Commands {
 
     private List<Command> commands;
 
-    private Commands(List<Command> commands) {
-        this.commands = new ArrayList<>(commands);
+    private Commands(List<Command> listaCommands) {
+        this.commands = new ArrayList<>(listaCommands);
     }
 
     /**
      * Crea un Commands con cero o más comandos iniciales
-     * @param commands Comandos iniciales (puede ser vacío)
+     * @param nuevosCommands Comandos iniciales (puede ser vacío)
      * @return Nueva instancia de Commands
      */
-    public static Commands create(Command... commands) {
-        return new Commands(Arrays.asList(commands));
+    public static Commands create(Command... nuevosCommands) {
+        return new Commands(Arrays.asList(nuevosCommands));
     }
 
     /**
@@ -33,11 +33,11 @@ public class Commands {
 
     /**
      * Agrega múltiples comandos al conjunto
-     * @param commands Comandos a agregar
+     * @param nuevosCommands Comandos a agregar
      * @return Esta instancia (fluent API)
      */
-    public Commands add(Command... commands) {
-        this.commands.addAll(Arrays.asList(commands));
+    public Commands add(Command... nuevosCommands) {
+        this.commands.addAll(Arrays.asList(nuevosCommands));
         return this;
     }
 
@@ -49,7 +49,7 @@ public class Commands {
         return commands;
     }
 
-    public void setCommands(List<Command> commands) {
-        this.commands = commands;
+    public void setCommands(List<Command> listaCommands) {
+        this.commands = listaCommands;
     }
 }

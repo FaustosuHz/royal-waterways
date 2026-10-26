@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero</title>
+  <link rel="stylesheet" href="/tablero.css">
+</head>
+
+<body>
+  <main class="contenedor">
+    <h1><label id="mensaje" aria-live="polite">Tablero</label></h1>
+  </main>
+
+  <div id="tablero"></div>
+
+  <script type="module">
+    import dispatcher from "./CommandDispatcher.js";
+    import BattleShipBoard from "./BattleShipBoard.js";
+
+    const idBatalla = new URLSearchParams(window.location.search).get("id") ?? 1;
+    const mensaje = document.getElementById("mensaje");
+    const view = dispatcher.registerView("tablero", {
+      urlInicio: "/inicializar",
+      dataInicio: { id: idBatalla }
+    });
+
+    const board = new BattleShipBoard(
+      document.getElementById("tablero"),
+      CommandDispatcher,
+      { anchoMaximo: 1000, altoMaximo: 1000, tamanoFuente: 12, tamanoIcono: 28 }
+    );
+
+    view.handler("mostrarMensaje", (parametro) => {
+      mensaje.textContent = parametro;
+    });
+
+    dispatcher.startView(view);
+  </script>
+</body>
+
+</html>

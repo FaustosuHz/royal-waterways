@@ -4,9 +4,9 @@ public class TipoBarco {
     private String nombre;
     private int tamanio;
 
-    public TipoBarco(String nombre, int tamanio) {
-        this.nombre = nombre;
-        this.tamanio = tamanio;
+    public TipoBarco(String unNombre, int unTamanio) {
+        this.nombre = unNombre;
+        this.tamanio = unTamanio;
     }
 
     public String getNombre() {

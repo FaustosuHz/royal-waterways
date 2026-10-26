@@ -1,6 +1,8 @@
 package com.n4c.batallanaval.fachada;
 
+import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.modelo.Batalla;
+import com.n4c.batallanaval.modelo.Celda;
 import com.n4c.batallanaval.modelo.Tactica;
 import com.n4c.batallanaval.modelo.TipoBarco;
 import com.n4c.batallanaval.servicios.ServicioBatallas;
@@ -12,12 +14,12 @@ public class FachadaServicios {
 
     private static FachadaServicios instancia;
 
-    private ServicioConfiguracion sConfiguracion;
-    private ServicioBatallas sBatallas;
+    private ServicioConfiguracion servicioConfiguracion;
+    private ServicioBatallas servicioBatallas;
 
     private FachadaServicios() {
-        sConfiguracion = new ServicioConfiguracion();
-        sBatallas = new ServicioBatallas();
+        servicioConfiguracion = new ServicioConfiguracion();
+        servicioBatallas = new ServicioBatallas();
     }
 
     public static FachadaServicios getInstancia() {
@@ -28,26 +30,50 @@ public class FachadaServicios {
     }
 
     public void agregarTipoBarco(TipoBarco tipoBarco) {
-        sConfiguracion.agregarTipoBarco(tipoBarco);
+        servicioConfiguracion.agregarTipoBarco(tipoBarco);
     }
 
     public void agregarTactica(Tactica tactica) {
-        sConfiguracion.agregarTactica(tactica);
+        servicioConfiguracion.agregarTactica(tactica);
     }
 
     public List<TipoBarco> getTiposBarco() {
-        return sConfiguracion.getTiposBarco();
+        return servicioConfiguracion.getTiposBarco();
     }
 
     public List<Tactica> getTacticas() {
-        return sConfiguracion.getTacticas();
+        return servicioConfiguracion.getTacticas();
     }
 
     public void agregarBatalla(Batalla batalla) {
-        sBatallas.agregar(batalla);
+        servicioBatallas.agregar(batalla);
     }
 
     public List<Batalla> getBatallas() {
-        return sBatallas.getBatallas();
+        return servicioBatallas.getBatallas();
+    }
+
+    public Batalla buscarBatalla(int idBatalla) throws BatallaNavalException {
+        return servicioBatallas.buscar(idBatalla);
+    }
+
+    public Celda disparar(int idBatalla, int fila, int columna) throws BatallaNavalException {
+        return buscarBatalla(idBatalla).disparar(fila, columna);
+    }
+
+    public void ubicarBarco(int idBatalla, int fila, int columna) throws BatallaNavalException {
+        buscarBatalla(idBatalla).ubicarBarco(fila, columna);
+    }
+
+    public int cantidadGanadas() {
+        return servicioBatallas.cantidadGanadas();
+    }
+
+    public int cantidadPerdidas() {
+        return servicioBatallas.cantidadPerdidas();
+    }
+
+    public int exitoCampania() {
+        return servicioBatallas.exitoCampania();
     }
 }

@@ -1,21 +1,23 @@
 package com.n4c.batallanaval.presenters;
 
-import com.n4c.batallanaval.dtos.TacticaDto;
-import com.n4c.batallanaval.dtos.TipoBarcoDto;
+import com.n4c.batallanaval.dtos.SalaOperacionesDto;
 import com.n4c.batallanaval.fachada.FachadaServicios;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/prepararBatalla")
-public class ControladorPrepararBatalla {
+@RequestMapping("/salaOperaciones")
+public class SalaOperacionesController {
 
     @PostMapping("/vistaConectada")
     public Commands vistaConectada() {
         FachadaServicios fachada = FachadaServicios.getInstancia();
-        return Commands.create(
-                new Command("tacticas", TacticaDto.lista(fachada.getTacticas())),
-                new Command("tiposBarco", TipoBarcoDto.lista(fachada.getTiposBarco())));
+        SalaOperacionesDto sala = new SalaOperacionesDto(
+                fachada.cantidadGanadas(),
+                fachada.cantidadPerdidas(),
+                fachada.exitoCampania(),
+                fachada.getBatallas());
+        return Commands.create(new Command("salaOperaciones", sala));
     }
 }

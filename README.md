@@ -1,1 +1,1 @@
-Obligatorio de Diseño de Aplicaciones
+obligatorio diseño de aplicaciones
