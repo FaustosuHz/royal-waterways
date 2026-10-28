@@ -25,7 +25,7 @@ public class Batalla {
         this.celdasHorizontales = horizontales;
         this.celdasVerticales = verticales;
         this.flota = unaFlota;
-        this.estado = EstadoBatalla.EN_PREPARACION;
+        this.estado = new EstadoEnPreparacion(this);
         this.ronda = 0;
         this.humano = new JugadorHumano(new Oceano(horizontales, verticales));
         this.maquina = new JugadorMaquina(new Oceano(horizontales, verticales), unaTactica);
@@ -48,11 +48,11 @@ public class Batalla {
         return celdasVerticales;
     }
 
-    public EstadoBatalla getEstado() {
-        return estado;
+    public Estados getEstado() {
+        return estado.getEstado();
     }
 
-    public void setEstado(EstadoBatalla nuevoEstado) {
+    protected void cambiarEstado(EstadoBatalla nuevoEstado) {
         this.estado = nuevoEstado;
     }
 
@@ -84,17 +84,6 @@ public class Batalla {
         return total;
     }
 
-
-
-
-
-
-
-
-
-
-
-
     public int partesSanasPropias() {
         return tamanioFlota() - humano.cantidadImpactosRecibidos();
     }
@@ -103,7 +92,31 @@ public class Batalla {
         return tamanioFlota() - maquina.cantidadImpactosRecibidos();
     }
 
+    public boolean flotaCompleta() {
+        int cantidadBarcos = 0;
+        for (LineaFlota linea : flota) {
+            cantidadBarcos += linea.getCantidad();
+        }
+        return humano.getOceano().getBarcos().size() == cantidadBarcos;
+    }
+
+    public void ubicarBarco(int fila, int columna) throws BatallaNavalException {
+        estado.ubicarBarco(fila, columna);
+    }
+
+    public void comenzarBatalla() throws BatallaNavalException {
+        estado.comenzarBatalla();
+    }
+
     public Celda disparar(int fila, int columna) throws BatallaNavalException {
+        return estado.disparar(fila, columna);
+    }
+
+    protected void hacerUbicarBarco(int fila, int columna) throws BatallaNavalException {
+        throw new BatallaNavalException("Ubicar barcos todavía no está implementado");
+    }
+
+    protected Celda hacerDisparo(int fila, int columna) throws BatallaNavalException {
         Celda celda = maquina.getOceano().getCelda(fila, columna);
         if (celda.fueDisparada()) {
             throw new BatallaNavalException("Ya disparó a esa celda");
@@ -113,9 +126,5 @@ public class Batalla {
             bajasEnemigas.add(celda.getBarco());
         }
         return celda;
-    }
-
-    public void ubicarBarco(int fila, int columna) throws BatallaNavalException {
-        throw new BatallaNavalException("Ubicar barcos todavía no está implementado");
     }
 }

@@ -18,4 +18,8 @@ public abstract class Jugador {
     public int cantidadImpactosRecibidos() {
         return oceano.cantidadImpactos();
     }
+
+    public boolean flotaHundida() {
+        return oceano.flotaHundida();
+    }
 }

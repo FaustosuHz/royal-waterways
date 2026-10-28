@@ -1,5 +1,6 @@
 package com.n4c.batallanaval;
 
+import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.fachada.FachadaServicios;
 import com.n4c.batallanaval.modelo.*;
 
@@ -7,7 +8,7 @@ import java.util.List;
 
 public class DatosPrueba {
 
-    public static void cargar() {
+    public static void cargar() throws BatallaNavalException {
         FachadaServicios fachada = FachadaServicios.getInstancia();
 
         TipoBarco portaaviones = new TipoBarco("Portaaviones", 5);
@@ -34,23 +35,23 @@ public class DatosPrueba {
         Batalla enCombate = new Batalla("Islas Lejanas", espiral, 12, 10,
                 List.of(new LineaFlota(acorazado, 1), new LineaFlota(submarino, 2)));
         ubicarFlota(enCombate);
+        enCombate.comenzarBatalla();
         enCombate.getHumano().getOceano().recibirDisparo(0, 0);
-        enCombate.getMaquina().getOceano().recibirDisparo(2, 0);
-        enCombate.getMaquina().getOceano().recibirDisparo(5, 5);
-        enCombate.setEstado(EstadoBatalla.EN_COMBATE);
+        enCombate.disparar(2, 0);
+        enCombate.disparar(5, 5);
 
         Batalla ganada = new Batalla("Estrecho del Viento", cazaYAtaque, 6, 6,
                 List.of(new LineaFlota(crucero, 1), new LineaFlota(destructor, 1)));
         ubicarFlota(ganada);
-        hundirFlota(ganada.getMaquina().getOceano());
-        ganada.setEstado(EstadoBatalla.GANADA);
+        ganada.comenzarBatalla();
+        hundirFlotaEnemiga(ganada);
 
         Batalla perdida = new Batalla("Paso de las Sombras", secuencial, 8, 8,
                 List.of(new LineaFlota(acorazado, 1), new LineaFlota(submarino, 1)));
         ubicarFlota(perdida);
+        perdida.comenzarBatalla();
         hundirFlota(perdida.getHumano().getOceano());
-        perdida.getMaquina().getOceano().recibirDisparo(0, 0);
-        perdida.setEstado(EstadoBatalla.PERDIDA);
+        perdida.disparar(0, 0);
 
         fachada.agregarBatalla(enPreparacion);
         fachada.agregarBatalla(enCombate);
@@ -65,6 +66,14 @@ public class DatosPrueba {
                 batalla.getHumano().getOceano().ubicar(linea.getTipoBarco(), fila, 0, Orientacion.HORIZONTAL);
                 batalla.getMaquina().getOceano().ubicar(linea.getTipoBarco(), fila, 0, Orientacion.HORIZONTAL);
                 fila += 2;
+            }
+        }
+    }
+
+    private static void hundirFlotaEnemiga(Batalla batalla) throws BatallaNavalException {
+        for (Barco barco : batalla.getMaquina().getOceano().getBarcos()) {
+            for (Celda celda : barco.getCeldas()) {
+                batalla.disparar(celda.getFila(), celda.getColumna());
             }
         }
     }

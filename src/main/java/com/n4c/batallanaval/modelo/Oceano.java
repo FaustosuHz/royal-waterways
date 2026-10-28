@@ -79,4 +79,16 @@ public class Oceano {
         }
         return impactos;
     }
+
+    public boolean flotaHundida() {
+        if (barcos.isEmpty()) {
+            return false;
+        }
+        for (Barco barco : barcos) {
+            if (!barco.estaHundido()) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

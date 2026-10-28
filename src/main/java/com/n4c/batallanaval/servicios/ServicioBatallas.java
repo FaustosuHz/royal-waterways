@@ -2,7 +2,7 @@ package com.n4c.batallanaval.servicios;
 
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.modelo.Batalla;
-import com.n4c.batallanaval.modelo.EstadoBatalla;
+import com.n4c.batallanaval.modelo.Estados;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +30,11 @@ public class ServicioBatallas {
     }
 
     public int cantidadGanadas() {
-        return cantidadEnEstado(EstadoBatalla.GANADA);
+        return cantidadEnEstado(Estados.GANADA);
     }
 
     public int cantidadPerdidas() {
-        return cantidadEnEstado(EstadoBatalla.PERDIDA);
+        return cantidadEnEstado(Estados.PERDIDA);
     }
 
     public int exitoCampania() {
@@ -44,7 +44,7 @@ public class ServicioBatallas {
         return cantidadGanadas() * 100 / batallas.size();
     }
 
-    private int cantidadEnEstado(EstadoBatalla estado) {
+    private int cantidadEnEstado(Estados estado) {
         int cantidad = 0;
         for (Batalla b : batallas) {
             if (b.getEstado() == estado) {

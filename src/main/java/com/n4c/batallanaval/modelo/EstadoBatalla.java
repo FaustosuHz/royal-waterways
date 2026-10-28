@@ -1,18 +1,28 @@
 package com.n4c.batallanaval.modelo;
 
-public enum EstadoBatalla {
-    EN_PREPARACION("En preparación"),
-    EN_COMBATE("En combate"),
-    GANADA("Ganada"),
-    PERDIDA("Perdida");
+import com.n4c.batallanaval.excepciones.BatallaNavalException;
 
-    private final String descripcion;
+public abstract class EstadoBatalla {
 
-    EstadoBatalla(String descripcion) {
-        this.descripcion = descripcion;
+    private Batalla batalla;
+    private Estados estado;
+
+    public EstadoBatalla(Batalla unaBatalla, Estados unEstado) {
+        this.batalla = unaBatalla;
+        this.estado = unEstado;
     }
 
-    public String getDescripcion() {
-        return descripcion;
+    public Batalla getBatalla() {
+        return batalla;
     }
+
+    public Estados getEstado() {
+        return estado;
+    }
+
+    public abstract void ubicarBarco(int fila, int columna) throws BatallaNavalException;
+
+    public abstract void comenzarBatalla() throws BatallaNavalException;
+
+    public abstract Celda disparar(int fila, int columna) throws BatallaNavalException;
 }
