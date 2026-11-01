@@ -59,7 +59,7 @@ public class DatosPrueba {
         fachada.agregarBatalla(perdida);
     }
 
-    private static void ubicarFlota(Batalla batalla) {
+    private static void ubicarFlota(Batalla batalla) throws BatallaNavalException {
         int fila = 0;
         for (LineaFlota linea : batalla.getFlota()) {
             for (int i = 0; i < linea.getCantidad(); i++) {

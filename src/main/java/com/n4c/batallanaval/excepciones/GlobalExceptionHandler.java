@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    private final int errorCodeStatus = 400;
+    private final int errorCodeStatus = 299;
 
     @ExceptionHandler(BatallaNavalException.class)
     public ResponseEntity<String> manejarException(BatallaNavalException ex) {

@@ -117,11 +117,7 @@ public class Batalla {
     }
 
     protected Celda hacerDisparo(int fila, int columna) throws BatallaNavalException {
-        Celda celda = maquina.getOceano().getCelda(fila, columna);
-        if (celda.fueDisparada()) {
-            throw new BatallaNavalException("Ya disparó a esa celda");
-        }
-        maquina.recibirDisparo(fila, columna);
+        Celda celda = maquina.recibirDisparo(fila, columna);
         if (celda.tieneBarco() && celda.getBarco().estaHundido()) {
             bajasEnemigas.add(celda.getBarco());
         }

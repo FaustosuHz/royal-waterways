@@ -1,5 +1,7 @@
 package com.n4c.batallanaval.modelo;
 
+import com.n4c.batallanaval.excepciones.BatallaNavalException;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,33 +41,60 @@ public class Oceano {
         return celdas[fila][columna];
     }
 
-    public void recibirDisparo(int fila, int columna) {
-
-        getCelda(fila, columna).recibirDisparo();
+    public Celda recibirDisparo(int fila, int columna) throws BatallaNavalException {
+        if (!estaDentro(fila, columna)) {
+            throw new BatallaNavalException("La coordenada está fuera del océano");
+        }
+        Celda celda = getCelda(fila, columna);
+        if (celda.fueDisparada()) {
+            throw new BatallaNavalException("Ya disparó a esa celda");
+        }
+        celda.recibirDisparo();
+        return celda;
     }
 
-
-
-
-
-
-
-
-
-
-
-    public void ubicar(TipoBarco tipo, int fila, int columna, Orientacion orientacion) {
+    public void ubicar(TipoBarco tipo, int fila, int columna, Orientacion orientacion) throws BatallaNavalException {
+        List<Celda> celdasBarco = celdasParaBarco(tipo.getTamanio(), fila, columna, orientacion);
         Barco barco = new Barco(tipo, orientacion);
-        for (int i = 0; i < tipo.getTamanio(); i++) {
-            if (orientacion == Orientacion.HORIZONTAL) {
-                barco.agregarCelda(getCelda(fila, columna + i));
-            } else {
-                barco.agregarCelda(getCelda(fila + i, columna));
-            }
+        for (Celda celda : celdasBarco) {
+            barco.agregarCelda(celda);
         }
         barcos.add(barco);
     }
 
+    private List<Celda> celdasParaBarco(int tamanio, int fila, int columna, Orientacion orientacion) throws BatallaNavalException {
+        List<Celda> resultado = new ArrayList<>();
+        for (int i = 0; i < tamanio; i++) {
+            int f = orientacion == Orientacion.VERTICAL ? fila + i : fila;
+            int c = orientacion == Orientacion.HORIZONTAL ? columna + i : columna;
+            if (!estaDentro(f, c)) {
+                throw new BatallaNavalException("El barco queda fuera de los límites del océano");
+            }
+            if (getCelda(f, c).tieneBarco()) {
+                throw new BatallaNavalException("El barco colisiona con otro barco ya ubicado");
+            }
+            if (tieneBarcoAdyacente(f, c)) {
+                throw new BatallaNavalException("El barco no puede tocar a otro barco ya ubicado");
+            }
+            resultado.add(getCelda(f, c));
+        }
+        return resultado;
+    }
+
+    private boolean tieneBarcoAdyacente(int fila, int columna) {
+        for (int f = fila - 1; f <= fila + 1; f++) {
+            for (int c = columna - 1; c <= columna + 1; c++) {
+                if (estaDentro(f, c) && getCelda(f, c).tieneBarco()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean estaDentro(int fila, int columna) {
+        return fila >= 0 && fila < celdasVerticales && columna >= 0 && columna < celdasHorizontales;
+    }
 
 
     public int cantidadImpactos() {

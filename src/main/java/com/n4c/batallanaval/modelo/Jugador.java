@@ -1,5 +1,7 @@
 package com.n4c.batallanaval.modelo;
 
+import com.n4c.batallanaval.excepciones.BatallaNavalException;
+
 public abstract class Jugador {
     private Oceano oceano;
 
@@ -11,8 +13,8 @@ public abstract class Jugador {
         return oceano;
     }
 
-    public void recibirDisparo(int fila, int columna) {
-        oceano.recibirDisparo(fila, columna);
+    public Celda recibirDisparo(int fila, int columna) throws BatallaNavalException {
+        return oceano.recibirDisparo(fila, columna);
     }
 
     public int cantidadImpactosRecibidos() {
