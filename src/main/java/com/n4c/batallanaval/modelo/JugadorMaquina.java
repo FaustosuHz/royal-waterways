@@ -11,4 +11,8 @@ public class JugadorMaquina extends Jugador {
     public Tactica getTactica() {
         return tactica;
     }
+
+    public Celda elegirDisparo(Oceano oceanoRival) {
+        return tactica.elegirDisparo(oceanoRival);
+    }
 }

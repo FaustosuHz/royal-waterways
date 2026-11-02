@@ -26,7 +26,7 @@ public class Batalla {
         this.celdasVerticales = verticales;
         this.flota = unaFlota;
         this.estado = new EstadoEnPreparacion(this);
-        this.ronda = 0;
+        this.ronda = 1;
         this.humano = new JugadorHumano(new Oceano(horizontales, verticales));
         this.maquina = new JugadorMaquina(new Oceano(horizontales, verticales), unaTactica);
         this.bajasEnemigas = new ArrayList<>();
@@ -108,7 +108,7 @@ public class Batalla {
         estado.comenzarBatalla();
     }
 
-    public Celda disparar(int fila, int columna) throws BatallaNavalException {
+    public synchronized Celda disparar(int fila, int columna) throws BatallaNavalException {
         return estado.disparar(fila, columna);
     }
 
@@ -122,5 +122,14 @@ public class Batalla {
             bajasEnemigas.add(celda.getBarco());
         }
         return celda;
+    }
+
+    protected void hacerDisparoMaquina() throws BatallaNavalException {
+        Celda objetivo = maquina.elegirDisparo(humano.getOceano());
+        humano.recibirDisparo(objetivo.getFila(), objetivo.getColumna());
+    }
+
+    protected void avanzarRonda() {
+        ronda++;
     }
 }

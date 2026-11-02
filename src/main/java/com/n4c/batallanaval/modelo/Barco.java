@@ -31,6 +31,16 @@ public class Barco {
         celda.setBarco(this);
     }
 
+    public List<Celda> celdasImpactadas() {
+        List<Celda> resultado = new ArrayList<>();
+        for (Celda c : celdas) {
+            if (c.fueDisparada()) {
+                resultado.add(c);
+            }
+        }
+        return resultado;
+    }
+
     public boolean estaHundido() {
         for (Celda c : celdas) {
             if (!c.fueDisparada()) {

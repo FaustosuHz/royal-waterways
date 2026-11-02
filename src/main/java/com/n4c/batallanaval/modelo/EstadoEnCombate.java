@@ -20,11 +20,17 @@ public class EstadoEnCombate extends EstadoBatalla {
 
     @Override
     public Celda disparar(int fila, int columna) throws BatallaNavalException {
-        Celda celda = getBatalla().hacerDisparo(fila, columna);
-        if (getBatalla().getMaquina().flotaHundida()) {
-            getBatalla().cambiarEstado(new EstadoGanada(getBatalla()));
-        } else if (getBatalla().getHumano().flotaHundida()) {
-            getBatalla().cambiarEstado(new EstadoPerdida(getBatalla()));
+        Batalla batalla = getBatalla();
+        Celda celda = batalla.hacerDisparo(fila, columna);
+        if (batalla.getMaquina().flotaHundida()) {
+            batalla.cambiarEstado(new EstadoGanada(batalla));
+            return celda;
+        }
+        batalla.hacerDisparoMaquina();
+        if (batalla.getHumano().flotaHundida()) {
+            batalla.cambiarEstado(new EstadoPerdida(batalla));
+        } else {
+            batalla.avanzarRonda();
         }
         return celda;
     }

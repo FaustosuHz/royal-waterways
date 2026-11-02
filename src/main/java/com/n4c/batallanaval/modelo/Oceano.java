@@ -92,7 +92,42 @@ public class Oceano {
         return false;
     }
 
-    private boolean estaDentro(int fila, int columna) {
+    public List<Celda> celdasSinDisparar() {
+        List<Celda> resultado = new ArrayList<>();
+        for (Celda[] fila : celdas) {
+            for (Celda c : fila) {
+                if (!c.fueDisparada()) {
+                    resultado.add(c);
+                }
+            }
+        }
+        return resultado;
+    }
+
+    public List<Celda> celdasAdyacentesAImpactos() {
+        List<Celda> resultado = new ArrayList<>();
+        for (Barco barco : barcos) {
+            if (!barco.estaHundido()) {
+                for (Celda impactada : barco.celdasImpactadas()) {
+                    agregarAdyacentesSinDisparar(impactada, resultado);
+                }
+            }
+        }
+        return resultado;
+    }
+
+    private void agregarAdyacentesSinDisparar(Celda celda, List<Celda> resultado) {
+        int[][] desplazamientos = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] d : desplazamientos) {
+            int f = celda.getFila() + d[0];
+            int c = celda.getColumna() + d[1];
+            if (estaDentro(f, c) && !getCelda(f, c).fueDisparada() && !resultado.contains(getCelda(f, c))) {
+                resultado.add(getCelda(f, c));
+            }
+        }
+    }
+
+    public boolean estaDentro(int fila, int columna) {
         return fila >= 0 && fila < celdasVerticales && columna >= 0 && columna < celdasHorizontales;
     }
 
