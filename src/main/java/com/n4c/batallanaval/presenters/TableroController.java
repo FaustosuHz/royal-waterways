@@ -54,14 +54,7 @@ public class TableroController {
     }
 
     private void agregarValor(Commands commands, String idCommand, Celda celda, boolean mostrarBarcos) {
-        String valor = null;
-        if (celda.fueImpactada()) {
-            valor = "impacto";
-        } else if (celda.fueDisparada()) {
-            valor = "agua";
-        } else if (mostrarBarcos && celda.tieneBarco()) {
-            valor = "barco";
-        }
+        String valor = celda.getValor(mostrarBarcos);
         if (valor != null) {
             commands.add(new Command(idCommand, new ValorDto(celda.getFila(), celda.getColumna(), valor)));
         }

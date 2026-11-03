@@ -5,19 +5,23 @@ import com.n4c.batallanaval.excepciones.BatallaNavalException;
 public abstract class EstadoBatalla {
 
     private Batalla batalla;
-    private Estados estado;
 
-    public EstadoBatalla(Batalla unaBatalla, Estados unEstado) {
+    public EstadoBatalla(Batalla unaBatalla) {
         this.batalla = unaBatalla;
-        this.estado = unEstado;
     }
 
     public Batalla getBatalla() {
         return batalla;
     }
 
-    public Estados getEstado() {
-        return estado;
+    public abstract String getNombre();
+
+    public boolean fueGanada() {
+        return false;
+    }
+
+    public boolean fuePerdida() {
+        return false;
     }
 
     public abstract void ubicarBarco(int fila, int columna) throws BatallaNavalException;

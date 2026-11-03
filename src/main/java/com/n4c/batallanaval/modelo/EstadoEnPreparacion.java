@@ -5,7 +5,12 @@ import com.n4c.batallanaval.excepciones.BatallaNavalException;
 public class EstadoEnPreparacion extends EstadoBatalla {
 
     public EstadoEnPreparacion(Batalla unaBatalla) {
-        super(unaBatalla, Estados.EN_PREPARACION);
+        super(unaBatalla);
+    }
+
+    @Override
+    public String getNombre() {
+        return "En preparación";
     }
 
     @Override

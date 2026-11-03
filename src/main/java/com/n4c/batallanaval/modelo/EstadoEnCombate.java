@@ -5,12 +5,17 @@ import com.n4c.batallanaval.excepciones.BatallaNavalException;
 public class EstadoEnCombate extends EstadoBatalla {
 
     public EstadoEnCombate(Batalla unaBatalla) {
-        super(unaBatalla, Estados.EN_COMBATE);
+        super(unaBatalla);
+    }
+
+    @Override
+    public String getNombre() {
+        return "En combate";
     }
 
     @Override
     public void ubicarBarco(int fila, int columna) throws BatallaNavalException {
-        throw new BatallaNavalException("No se pueden ubicar barcos durante el combate");
+        throw new BatallaNavalException("No puede disparar a sus propias aguas");
     }
 
     @Override

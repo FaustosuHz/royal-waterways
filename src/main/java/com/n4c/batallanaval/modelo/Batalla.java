@@ -48,8 +48,16 @@ public class Batalla {
         return celdasVerticales;
     }
 
-    public Estados getEstado() {
-        return estado.getEstado();
+    public String getNombreEstado() {
+        return estado.getNombre();
+    }
+
+    public boolean fueGanada() {
+        return estado.fueGanada();
+    }
+
+    public boolean fuePerdida() {
+        return estado.fuePerdida();
     }
 
     protected void cambiarEstado(EstadoBatalla nuevoEstado) {

@@ -15,7 +15,7 @@ public class BatallaDto {
         this.id = batalla.getId();
         this.lugar = batalla.getLugar();
         this.dimensiones = batalla.getCeldasHorizontales() + " x " + batalla.getCeldasVerticales();
-        this.estado = batalla.getEstado().toString();
+        this.estado = batalla.getNombreEstado();
         this.integridadPropia = batalla.partesSanasPropias() + " / " + batalla.tamanioFlota();
         this.integridadEnemiga = batalla.partesSanasEnemigas() + " / " + batalla.tamanioFlota();
     }

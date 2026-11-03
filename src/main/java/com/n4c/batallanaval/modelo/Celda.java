@@ -40,6 +40,19 @@ public class Celda {
         return disparada && tieneBarco();
     }
 
+    public String getValor(boolean mostrarBarco) {
+        if (fueImpactada()) {
+            return "impacto";
+        }
+        if (fueDisparada()) {
+            return "agua";
+        }
+        if (mostrarBarco && tieneBarco()) {
+            return "barco";
+        }
+        return null;
+    }
+
     public void recibirDisparo() {
         disparada = true;
     }
