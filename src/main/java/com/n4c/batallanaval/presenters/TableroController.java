@@ -40,8 +40,16 @@ public class TableroController {
 
     @PostMapping("/ubicarBarco")
     public Commands ubicarBarco(int id, int coordenadaVertical, int coordenadaHorizontal) throws BatallaNavalException {
-        FachadaServicios.getInstancia().ubicarBarco(id, coordenadaVertical, coordenadaHorizontal);
-        return Commands.create();
+        FachadaServicios fachada = FachadaServicios.getInstancia();
+        fachada.ubicarBarco(id, coordenadaVertical, coordenadaHorizontal);
+        Oceano oceanoPropio = fachada.buscarBatalla(id).getHumano().getOceano();
+        Commands commands = Commands.create();
+        for (int fila = 0; fila < oceanoPropio.getCeldasVerticales(); fila++) {
+            for (int columna = 0; columna < oceanoPropio.getCeldasHorizontales(); columna++) {
+                agregarValor(commands, "mostrarAguasPropias", oceanoPropio.getCelda(fila, columna), true);
+            }
+        }
+        return commands;
     }
 
     @PostMapping("/disparar")

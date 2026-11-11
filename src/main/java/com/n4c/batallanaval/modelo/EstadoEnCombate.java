@@ -19,6 +19,11 @@ public class EstadoEnCombate extends EstadoBatalla {
     }
 
     @Override
+    public void cambiarOrientacion() throws BatallaNavalException {
+        throw new BatallaNavalException("La batalla ya comenzó, no se pueden ubicar barcos");
+    }
+
+    @Override
     public void comenzarBatalla() throws BatallaNavalException {
         throw new BatallaNavalException("La batalla ya está en combate");
     }

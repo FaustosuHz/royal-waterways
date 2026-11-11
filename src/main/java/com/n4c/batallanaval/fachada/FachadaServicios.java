@@ -65,6 +65,14 @@ public class FachadaServicios {
         buscarBatalla(idBatalla).ubicarBarco(fila, columna);
     }
 
+    public void cambiarOrientacion(int idBatalla) throws BatallaNavalException {
+        buscarBatalla(idBatalla).cambiarOrientacion();
+    }
+
+    public void comenzarBatalla(int idBatalla) throws BatallaNavalException {
+        buscarBatalla(idBatalla).comenzarBatalla();
+    }
+
     public int cantidadGanadas() {
         return servicioBatallas.cantidadGanadas();
     }

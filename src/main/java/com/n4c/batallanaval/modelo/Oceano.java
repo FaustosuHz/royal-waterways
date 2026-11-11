@@ -1,11 +1,15 @@
 package com.n4c.batallanaval.modelo;
 
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class Oceano {
+    private static final int INTENTOS_POR_FLOTA = 100;
+    private static final int INTENTOS_POR_BARCO = 200;
+    private static final Random random = new Random();
+
     private int celdasHorizontales;
     private int celdasVerticales;
     private Celda[][] celdas;
@@ -81,6 +85,49 @@ public class Oceano {
         return resultado;
     }
 
+    public void ubicarFlotaAlAzar(List<LineaFlota> flota) throws BatallaNavalException {
+        for (int intento = 0; intento < INTENTOS_POR_FLOTA; intento++) {
+            vaciar();
+            if (intentarUbicarFlota(flota)) {
+                return;
+            }
+        }
+        throw new BatallaNavalException("No se pudo desplegar la flota enemiga, pruebe con un océano más grande");
+    }
+
+    private boolean intentarUbicarFlota(List<LineaFlota> flota) {
+        for (LineaFlota linea : flota) {
+            for (int i = 0; i < linea.getCantidad(); i++) {
+                if (!intentarUbicarAlAzar(linea.getTipoBarco())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean intentarUbicarAlAzar(TipoBarco tipo) {
+        for (int intento = 0; intento < INTENTOS_POR_BARCO; intento++) {
+            Orientacion orientacion = random.nextBoolean() ? Orientacion.HORIZONTAL : Orientacion.VERTICAL;
+            try {
+                ubicar(tipo, random.nextInt(celdasVerticales), random.nextInt(celdasHorizontales), orientacion);
+                return true;
+            } catch (BatallaNavalException e) {
+                // la posición no cumple las reglas: se prueba otra
+            }
+        }
+        return false;
+    }
+
+    private void vaciar() {
+        for (Barco barco : barcos) {
+            for (Celda celda : barco.getCeldas()) {
+                celda.setBarco(null);
+            }
+        }
+        barcos.clear();
+    }
+
     private boolean tieneBarcoAdyacente(int fila, int columna) {
         for (int f = fila - 1; f <= fila + 1; f++) {
             for (int c = columna - 1; c <= columna + 1; c++) {
@@ -154,5 +201,15 @@ public class Oceano {
             }
         }
         return true;
+    }
+
+    public int cantidadBarcos(TipoBarco tipo) {
+        int cantidad = 0;
+        for (Barco barco : barcos) {
+            if (barco.getTipoBarco() == tipo) {
+                cantidad++;
+            }
+        }
+        return cantidad;
     }
 }

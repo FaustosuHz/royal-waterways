@@ -20,4 +20,8 @@ public class LineaFlota {
     public int cantidadCeldas() {
         return tipoBarco.getTamanio() * cantidad;
     }
+
+    public int faltanUbicarEn(Oceano oceano) {
+        return cantidad - oceano.cantidadBarcos(tipoBarco);
+    }
 }

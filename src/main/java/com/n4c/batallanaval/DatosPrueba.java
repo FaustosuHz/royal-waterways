@@ -36,7 +36,6 @@ public class DatosPrueba {
                 List.of(new LineaFlota(acorazado, 1), new LineaFlota(submarino, 2)));
         ubicarFlota(enCombate);
         enCombate.comenzarBatalla();
-        enCombate.getHumano().getOceano().recibirDisparo(0, 0);
         enCombate.disparar(2, 0);
         enCombate.disparar(5, 5);
 
@@ -50,8 +49,7 @@ public class DatosPrueba {
                 List.of(new LineaFlota(acorazado, 1), new LineaFlota(submarino, 1)));
         ubicarFlota(perdida);
         perdida.comenzarBatalla();
-        hundirFlota(perdida.getHumano().getOceano());
-        perdida.disparar(0, 0);
+        perderJugando(perdida);
 
         fachada.agregarBatalla(enPreparacion);
         fachada.agregarBatalla(enCombate);
@@ -59,14 +57,12 @@ public class DatosPrueba {
         fachada.agregarBatalla(perdida);
     }
 
+    // ubica cada barco disponible en horizontal, en la columna 0, dejando una fila de agua entre barcos
     private static void ubicarFlota(Batalla batalla) throws BatallaNavalException {
         int fila = 0;
-        for (LineaFlota linea : batalla.getFlota()) {
-            for (int i = 0; i < linea.getCantidad(); i++) {
-                batalla.getHumano().getOceano().ubicar(linea.getTipoBarco(), fila, 0, Orientacion.HORIZONTAL);
-                batalla.getMaquina().getOceano().ubicar(linea.getTipoBarco(), fila, 0, Orientacion.HORIZONTAL);
-                fila += 2;
-            }
+        while (!batalla.flotaCompleta()) {
+            batalla.ubicarBarco(fila, 0);
+            fila += 2;
         }
     }
 
@@ -78,10 +74,14 @@ public class DatosPrueba {
         }
     }
 
-    private static void hundirFlota(Oceano oceano) {
-        for (Barco barco : oceano.getBarcos()) {
-            for (Celda celda : barco.getCeldas()) {
-                celda.recibirDisparo();
+    // el humano tira siempre al agua hasta que la táctica de la máquina le hunde la flota
+    private static void perderJugando(Batalla batalla) throws BatallaNavalException {
+        for (Celda celda : batalla.getMaquina().getOceano().celdasSinDisparar()) {
+            if (batalla.fuePerdida()) {
+                return;
+            }
+            if (!celda.tieneBarco()) {
+                batalla.disparar(celda.getFila(), celda.getColumna());
             }
         }
     }

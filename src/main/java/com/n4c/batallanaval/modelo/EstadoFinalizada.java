@@ -14,6 +14,11 @@ public abstract class EstadoFinalizada extends EstadoBatalla {
     }
 
     @Override
+    public void cambiarOrientacion() throws BatallaNavalException {
+        throw new BatallaNavalException(mensajeFinalizada());
+    }
+
+    @Override
     public void comenzarBatalla() throws BatallaNavalException {
         throw new BatallaNavalException(mensajeFinalizada());
     }

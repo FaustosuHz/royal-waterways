@@ -26,6 +26,8 @@ public abstract class EstadoBatalla {
 
     public abstract void ubicarBarco(int fila, int columna) throws BatallaNavalException;
 
+    public abstract void cambiarOrientacion() throws BatallaNavalException;
+
     public abstract void comenzarBatalla() throws BatallaNavalException;
 
     public abstract Celda disparar(int fila, int columna) throws BatallaNavalException;

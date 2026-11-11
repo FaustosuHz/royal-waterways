@@ -19,6 +19,11 @@ public class EstadoEnPreparacion extends EstadoBatalla {
     }
 
     @Override
+    public void cambiarOrientacion() {
+        getBatalla().hacerCambiarOrientacion();
+    }
+
+    @Override
     public void comenzarBatalla() throws BatallaNavalException {
         if (!getBatalla().flotaCompleta()) {
             throw new BatallaNavalException("Debe posicionar todos sus barcos primero");
@@ -28,6 +33,6 @@ public class EstadoEnPreparacion extends EstadoBatalla {
 
     @Override
     public Celda disparar(int fila, int columna) throws BatallaNavalException {
-        throw new BatallaNavalException("La batalla todavía está en preparación");
+        throw new BatallaNavalException("No puede ubicar barcos en aguas enemigas");
     }
 }
