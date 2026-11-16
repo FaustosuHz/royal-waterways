@@ -17,24 +17,15 @@ public class TableroController {
     @PostMapping("/inicializar")
     public Commands inicializar(int id) throws BatallaNavalException {
         Batalla batalla = FachadaServicios.getInstancia().buscarBatalla(id);
-        Oceano oceanoPropio = batalla.getHumano().getOceano();
-        Oceano oceanoEnemigo = batalla.getMaquina().getOceano();
-
         Commands commands = Commands.create(
-                new Command("mostrarMensaje", batalla.getLugar()),
                 new Command("inicializar", new InicializarDto(
-                        oceanoPropio.getCeldasVerticales(),
-                        oceanoPropio.getCeldasHorizontales(),
+                        batalla.getCeldasVerticales(),
+                        batalla.getCeldasHorizontales(),
                         "/ubicarBarco?id=" + id,
-                        "/disparar?id=" + id)),
-                new Command("bajasEnemigas", textoBajas(batalla)));
-
-        for (int fila = 0; fila < oceanoPropio.getCeldasVerticales(); fila++) {
-            for (int columna = 0; columna < oceanoPropio.getCeldasHorizontales(); columna++) {
-                agregarValor(commands, "mostrarAguasPropias", oceanoPropio.getCelda(fila, columna), true);
-                agregarValor(commands, "mostrarAguasEnemigas", oceanoEnemigo.getCelda(fila, columna), false);
-            }
-        }
+                        "/disparar?id=" + id)));
+        agregarEncabezado(commands, batalla);
+        agregarAguasPropias(commands, batalla);
+        agregarAguasEnemigas(commands, batalla);
         return commands;
     }
 
@@ -42,23 +33,48 @@ public class TableroController {
     public Commands ubicarBarco(int id, int coordenadaVertical, int coordenadaHorizontal) throws BatallaNavalException {
         FachadaServicios fachada = FachadaServicios.getInstancia();
         fachada.ubicarBarco(id, coordenadaVertical, coordenadaHorizontal);
-        Oceano oceanoPropio = fachada.buscarBatalla(id).getHumano().getOceano();
+        Batalla batalla = fachada.buscarBatalla(id);
         Commands commands = Commands.create();
-        for (int fila = 0; fila < oceanoPropio.getCeldasVerticales(); fila++) {
-            for (int columna = 0; columna < oceanoPropio.getCeldasHorizontales(); columna++) {
-                agregarValor(commands, "mostrarAguasPropias", oceanoPropio.getCelda(fila, columna), true);
-            }
-        }
+        agregarEncabezado(commands, batalla);
+        agregarAguasPropias(commands, batalla);
         return commands;
     }
 
+    // la ronda incluye el disparo de la máquina, así que se devuelven los dos océanos
     @PostMapping("/disparar")
     public Commands disparar(int id, int coordenadaVertical, int coordenadaHorizontal) throws BatallaNavalException {
         FachadaServicios fachada = FachadaServicios.getInstancia();
-        Celda celda = fachada.disparar(id, coordenadaVertical, coordenadaHorizontal);
-        Commands commands = Commands.create(new Command("bajasEnemigas", textoBajas(fachada.buscarBatalla(id))));
-        agregarValor(commands, "mostrarAguasEnemigas", celda, false);
+        fachada.disparar(id, coordenadaVertical, coordenadaHorizontal);
+        Batalla batalla = fachada.buscarBatalla(id);
+        Commands commands = Commands.create();
+        agregarEncabezado(commands, batalla);
+        agregarAguasPropias(commands, batalla);
+        agregarAguasEnemigas(commands, batalla);
         return commands;
+    }
+
+    private void agregarEncabezado(Commands commands, Batalla batalla) {
+        commands.add(new Command("mostrarMensaje", batalla.getLugar()));
+        commands.add(new Command("ronda", batalla.getRonda()));
+        commands.add(new Command("estado", batalla.getNombreEstado()));
+        commands.add(new Command("bajasEnemigas", textoBajas(batalla)));
+    }
+
+    private void agregarAguasPropias(Commands commands, Batalla batalla) {
+        agregarOceano(commands, "mostrarAguasPropias", batalla.getHumano().getOceano(), true);
+    }
+
+    // si la batalla se perdió, se revelan los barcos enemigos que no se descubrieron
+    private void agregarAguasEnemigas(Commands commands, Batalla batalla) {
+        agregarOceano(commands, "mostrarAguasEnemigas", batalla.getMaquina().getOceano(), batalla.fuePerdida());
+    }
+
+    private void agregarOceano(Commands commands, String idCommand, Oceano oceano, boolean mostrarBarcos) {
+        for (int fila = 0; fila < oceano.getCeldasVerticales(); fila++) {
+            for (int columna = 0; columna < oceano.getCeldasHorizontales(); columna++) {
+                agregarValor(commands, idCommand, oceano.getCelda(fila, columna), mostrarBarcos);
+            }
+        }
     }
 
     private void agregarValor(Commands commands, String idCommand, Celda celda, boolean mostrarBarcos) {
@@ -71,8 +87,8 @@ public class TableroController {
     private String textoBajas(Batalla batalla) {
         String texto = "";
         for (Barco barco : batalla.getBajasEnemigas()) {
-            texto += "{" + barco.getTipoBarco().getTamanio() + "}";
+            texto += "{" + barco.getTipoBarco().getTamanio() + "} ";
         }
-        return texto;
+        return texto.trim();
     }
 }
