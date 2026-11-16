@@ -1,6 +1,7 @@
 package com.n4c.batallanaval.presenters;
 
 import com.n4c.batallanaval.dtos.InicializarDto;
+import com.n4c.batallanaval.dtos.TipoBarcoDto;
 import com.n4c.batallanaval.dtos.ValorDto;
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.fachada.FachadaServicios;
@@ -24,6 +25,7 @@ public class TableroController {
                         "/ubicarBarco?id=" + id,
                         "/disparar?id=" + id)));
         agregarEncabezado(commands, batalla);
+        agregarPreparacion(commands, batalla);
         agregarAguasPropias(commands, batalla);
         agregarAguasEnemigas(commands, batalla);
         return commands;
@@ -36,8 +38,34 @@ public class TableroController {
         Batalla batalla = fachada.buscarBatalla(id);
         Commands commands = Commands.create();
         agregarEncabezado(commands, batalla);
+        agregarPreparacion(commands, batalla);
         agregarAguasPropias(commands, batalla);
         return commands;
+    }
+
+    @PostMapping("/cambiarOrientacion")
+    public Commands cambiarOrientacion(int id) throws BatallaNavalException {
+        FachadaServicios fachada = FachadaServicios.getInstancia();
+        fachada.cambiarOrientacion(id);
+        Commands commands = Commands.create();
+        agregarPreparacion(commands, fachada.buscarBatalla(id));
+        return commands;
+    }
+
+    @PostMapping("/librarBatalla")
+    public Commands librarBatalla(int id) throws BatallaNavalException {
+        FachadaServicios fachada = FachadaServicios.getInstancia();
+        fachada.comenzarBatalla(id);
+        Commands commands = Commands.create();
+        agregarEncabezado(commands, fachada.buscarBatalla(id));
+        return commands;
+    }
+
+    // la batalla queda pausada tal como está; solo se navega a la sala
+    @PostMapping("/volverASala")
+    public Commands volverASala(int id) throws BatallaNavalException {
+        FachadaServicios.getInstancia().buscarBatalla(id);
+        return Commands.create(new Command("irASala", "index.html"));
     }
 
     // la ronda incluye el disparo de la máquina, así que se devuelven los dos océanos
@@ -58,6 +86,12 @@ public class TableroController {
         commands.add(new Command("ronda", batalla.getRonda()));
         commands.add(new Command("estado", batalla.getNombreEstado()));
         commands.add(new Command("bajasEnemigas", textoBajas(batalla)));
+    }
+
+    private void agregarPreparacion(Commands commands, Batalla batalla) {
+        commands.add(new Command("barcosDisponibles", TipoBarcoDto.lista(batalla.barcosDisponibles())));
+        commands.add(new Command("orientacion", batalla.getOrientacion().getNombre()));
+        commands.add(new Command("leyenda", batalla.getLeyenda()));
     }
 
     private void agregarAguasPropias(Commands commands, Batalla batalla) {
