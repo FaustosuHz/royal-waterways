@@ -12,7 +12,12 @@ public class ServicioBatallas {
     private List<Batalla> batallas = new ArrayList<>();
 
 
-    public void agregar(Batalla batalla) {
+    public void agregar(Batalla batalla) throws BatallaNavalException {
+        for (Batalla b : batallas) {
+            if (b.tieneLugar(batalla.getLugar())) {
+                throw new BatallaNavalException("No se puede librar más de una batalla en el mismo lugar, cambie de nombre");
+            }
+        }
         batallas.add(batalla);
     }
 

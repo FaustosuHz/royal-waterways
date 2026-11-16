@@ -3,6 +3,7 @@ package com.n4c.batallanaval.fachada;
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.modelo.Batalla;
 import com.n4c.batallanaval.modelo.Celda;
+import com.n4c.batallanaval.modelo.LineaFlota;
 import com.n4c.batallanaval.modelo.Tactica;
 import com.n4c.batallanaval.modelo.TipoBarco;
 import com.n4c.batallanaval.servicios.ServicioBatallas;
@@ -45,8 +46,17 @@ public class FachadaServicios {
         return servicioConfiguracion.getTacticas();
     }
 
-    public void agregarBatalla(Batalla batalla) {
+    public void agregarBatalla(Batalla batalla) throws BatallaNavalException {
         servicioBatallas.agregar(batalla);
+    }
+
+    public Batalla crearBatalla(String lugar, int posTactica, int horizontales, int verticales, List<Integer> cantidades)
+            throws BatallaNavalException {
+        Tactica tactica = servicioConfiguracion.getTactica(posTactica);
+        List<LineaFlota> flota = servicioConfiguracion.armarFlota(cantidades);
+        Batalla batalla = new Batalla(lugar, tactica, horizontales, verticales, flota);
+        servicioBatallas.agregar(batalla);
+        return batalla;
     }
 
     public List<Batalla> getBatallas() {

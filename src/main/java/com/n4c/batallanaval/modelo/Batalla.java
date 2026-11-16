@@ -91,6 +91,10 @@ public class Batalla {
         return lugar;
     }
 
+    public boolean tieneLugar(String unLugar) {
+        return lugar.equalsIgnoreCase(unLugar);
+    }
+
     public int getCeldasHorizontales() {
         return celdasHorizontales;
     }
