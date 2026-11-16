@@ -4,6 +4,7 @@ import com.n4c.batallanaval.excepciones.BatallaNavalException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class Batalla {
     private static int ultimoId = 0;
@@ -22,11 +23,14 @@ public class Batalla {
 
     public Batalla(String unLugar, Tactica unaTactica, int horizontales, int verticales, List<LineaFlota> unaFlota)
             throws BatallaNavalException {
+        validarDimension(horizontales, "horizontales");
+        validarDimension(verticales, "verticales");
+        this.flota = ordenarDeMayorAMenor(unaFlota);
+        validarFlota(horizontales, verticales);
         this.id = ++ultimoId;
-        this.lugar = unLugar;
+        this.lugar = nombreOAzar(unLugar);
         this.celdasHorizontales = horizontales;
         this.celdasVerticales = verticales;
-        this.flota = ordenarDeMayorAMenor(unaFlota);
         this.estado = new EstadoEnPreparacion(this);
         this.ronda = 1;
         this.humano = new JugadorHumano(new Oceano(horizontales, verticales));
@@ -34,6 +38,43 @@ public class Batalla {
         this.bajasEnemigas = new ArrayList<>();
         this.orientacion = Orientacion.HORIZONTAL;
         maquina.ubicarFlotaAlAzar(flota);
+    }
+
+    private static void validarDimension(int cantidad, String dimension) throws BatallaNavalException {
+        if (cantidad < 6 || cantidad > 12) {
+            throw new BatallaNavalException("La cantidad de celdas " + dimension + " debe estar entre 6 y 12");
+        }
+    }
+
+    private void validarFlota(int horizontales, int verticales) throws BatallaNavalException {
+        int cantidadCeldas = horizontales * verticales;
+        for (LineaFlota linea : flota) {
+            if (linea.getCantidad() < 0 || linea.getCantidad() > 6) {
+                throw new BatallaNavalException("La cantidad de " + linea.getTipoBarco().getNombre() + " debe estar entre 0 y 6");
+            }
+        }
+
+        if(this.tamanioFlota() == 0) {
+            throw new BatallaNavalException("No puede tener todos los tipos de barcos con cantidad 0");
+        } else if ((double) this.tamanioFlota() / cantidadCeldas >= 0.25) {
+            throw new BatallaNavalException("La flota es demasiado grande para el tamaño del océano: debe ocupar menos de la cuarta parte de las celdas");
+        }
+    }
+
+    private static String nombreOAzar(String unLugar) {
+        if (unLugar == null || unLugar.isBlank()) {
+            return nombreRandom();
+        }
+        return unLugar;
+    }
+
+    private static String nombreRandom(){
+        String azar = "";
+        Random random = new Random();
+        for (int i = 0; i < 6; i++) {
+            azar += (char) ('A' + random.nextInt(26));
+        }
+        return azar;
     }
 
     private static List<LineaFlota> ordenarDeMayorAMenor(List<LineaFlota> unaFlota) {
