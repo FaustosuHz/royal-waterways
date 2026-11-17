@@ -1,0 +1,62 @@
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #1f5f8b;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.panel {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #dcd6c8;
+  border-radius: 6px;
+}
+
+.panel:last-child {
+  flex: 2 1 24rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+label {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+input,
+select {
+  margin-top: 0.3rem;
+  padding: 0.5rem;
+  border: 1px solid #c9c2b2;
+  border-radius: 4px;
+  font: inherit;
+}
+
+td input {
+  width: 4.5rem;
+  margin: 0;
+}
+
+.ayuda {
+  font-size: 0.8rem;
+  color: #5b6b7a;
+}
+
+.panel .boton-principal {
+  flex: none;
+  align-self: flex-end;
+  padding: 0.7rem 1.5rem;
+}

@@ -38,7 +38,7 @@ public class ServicioConfiguracion {
 
     // una cantidad por tipo de barco, en el mismo orden que getTiposBarco(); las cantidades en 0 no forman línea
     public List<LineaFlota> armarFlota(List<Integer> cantidades) throws BatallaNavalException {
-        if (cantidades == null || cantidades.size() != tiposBarco.size()) {
+        if (cantidades == null || cantidades.size() != tiposBarco.size() || cantidades.contains(null)) {
             throw new BatallaNavalException("Debe indicar una cantidad para cada tipo de barco");
         }
         List<LineaFlota> flota = new ArrayList<>();
