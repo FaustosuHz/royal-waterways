@@ -43,10 +43,11 @@ public class ServicioBatallas {
     }
 
     public int exitoCampania() {
-        if (batallas.isEmpty()) {
+        int terminadas = cantidadGanadas() + cantidadPerdidas();
+        if (terminadas == 0) {
             return 0;
         }
-        return cantidadGanadas() * 100 / batallas.size();
+        return cantidadGanadas() * 100 / terminadas;
     }
 
     private int cantidad(Predicate<Batalla> condicion) {

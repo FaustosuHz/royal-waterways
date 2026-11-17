@@ -4,36 +4,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tablero</title>
+  <title>Batalla</title>
+  <link rel="stylesheet" href="/sala.css">
+  <link rel="stylesheet" href="/prepararBatalla.css">
   <link rel="stylesheet" href="/tablero.css">
 </head>
 
 <body>
-  <main class="contenedor">
-    <h1><label id="mensaje" aria-live="polite">Tablero</label></h1>
-  </main>
+  <main class="sala">
+    <button id="volverASala" type="button" class="volver">&lsaquo; Volver a la sala de operaciones</button>
 
-  <div id="tablero"></div>
+    <header class="encabezado">
+      <h1 id="lugar"></h1>
+      <div class="datos-batalla">
+        <span id="datoRonda" class="oculto">Ronda #<strong id="ronda"></strong></span>
+        <span>Estado: <span id="estado" class="estado"></span></span>
+      </div>
+    </header>
+
+    <p id="mensaje" class="mensaje" aria-live="polite"></p>
+
+    <section class="columnas">
+      <div class="panel panel-tablero">
+        <h2 id="tituloDespliegue" class="oculto">Desplegando la Flota</h2>
+        <div id="tablero"></div>
+      </div>
+
+      <div id="panelPreparacion" class="panel panel-preparacion oculto">
+        <h2>Barcos disponibles</h2>
+        <ol id="barcosDisponibles" class="lista-barcos"></ol>
+
+        <h2>Orientación</h2>
+        <button id="cambiarOrientacion" type="button" class="boton-secundario"></button>
+
+        <p id="leyenda" class="leyenda"></p>
+
+        <button id="librarBatalla" type="button" class="boton-principal">Librar batalla &rsaquo;</button>
+      </div>
+    </section>
+  </main>
 
   <script type="module">
     import dispatcher from "./CommandDispatcher.js";
     import BattleShipBoard from "./BattleShipBoard.js";
 
+    const clasesEstado = {
+      "En preparación": "en-preparacion",
+      "En combate": "en-combate",
+      "Ganada": "ganada",
+      "Perdida": "perdida"
+    };
+
     const idBatalla = new URLSearchParams(window.location.search).get("id") ?? 1;
     const mensaje = document.getElementById("mensaje");
+    const panelPreparacion = document.getElementById("panelPreparacion");
+    const datoRonda = document.getElementById("datoRonda");
+    const tituloDespliegue = document.getElementById("tituloDespliegue");
+
     const view = dispatcher.registerView("tablero", {
       urlInicio: "/inicializar",
-      dataInicio: { id: idBatalla }
+      dataInicio: { id: idBatalla },
+      onError: () => {
+        mensaje.textContent = "Ocurrió un error en el servidor";
+      },
+      onException: (texto) => {
+        mensaje.textContent = texto;
+      }
     });
 
-    const board = new BattleShipBoard(
+    const dispatcherDelTablero = {
+      mapFunctions: (funciones, opciones) => dispatcher.mapFunctions(funciones, opciones),
+      submit: (url, datos) => {
+        mensaje.textContent = "";
+        return dispatcher.submit(url, datos);
+      }
+    };
+
+    new BattleShipBoard(
       document.getElementById("tablero"),
-      CommandDispatcher,
-      { anchoMaximo: 1000, altoMaximo: 1000, tamanoFuente: 12, tamanoIcono: 28 }
+      dispatcherDelTablero,
+      { anchoMaximo: 760, altoMaximo: 440, tamanoFuente: 12, tamanoIcono: 22 }
     );
 
-    view.handler("mostrarMensaje", (parametro) => {
-      mensaje.textContent = parametro;
+    view.handler("mostrarMensaje", (lugar) => {
+      document.getElementById("lugar").textContent = lugar;
+    });
+
+    view.handler("estado", (estado) => {
+      const etiqueta = document.getElementById("estado");
+      etiqueta.textContent = estado;
+      etiqueta.className = "estado " + (clasesEstado[estado] ?? "");
+      if (estado === "En preparación") {
+        panelPreparacion.classList.remove("oculto");
+        tituloDespliegue.classList.remove("oculto");
+        datoRonda.classList.add("oculto");
+      } else {
+        panelPreparacion.classList.add("oculto");
+        tituloDespliegue.classList.add("oculto");
+        datoRonda.classList.remove("oculto");
+      }
+    });
+
+    view.handler("ronda", (ronda) => {
+      document.getElementById("ronda").textContent = ronda;
+    });
+
+    view.handler("barcosDisponibles", (barcos) => {
+      const lista = document.getElementById("barcosDisponibles");
+      lista.replaceChildren();
+      barcos.forEach((barco, indice) => {
+        const item = document.createElement("li");
+        item.textContent = barco.nombre;
+        if (indice === 0) {
+          item.classList.add("seleccionado");
+        }
+        lista.appendChild(item);
+      });
+    });
+
+    view.handler("orientacion", (orientacion) => {
+      document.getElementById("cambiarOrientacion").textContent = orientacion;
+    });
+
+    view.handler("leyenda", (leyenda) => {
+      document.getElementById("leyenda").textContent = leyenda;
+    });
+
+    view.handler("irASala", (direccion) => {
+      window.location.href = "/" + direccion;
+    });
+
+    document.getElementById("cambiarOrientacion").addEventListener("click", () => {
+      mensaje.textContent = "";
+      dispatcher.submit("/cambiarOrientacion", { id: idBatalla });
+    });
+
+    document.getElementById("librarBatalla").addEventListener("click", () => {
+      mensaje.textContent = "";
+      dispatcher.submit("/librarBatalla", { id: idBatalla });
+    });
+
+    document.getElementById("volverASala").addEventListener("click", () => {
+      mensaje.textContent = "";
+      dispatcher.submit("/volverASala", { id: idBatalla });
     });
 
     dispatcher.startView(view);

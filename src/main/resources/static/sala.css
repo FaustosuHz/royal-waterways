@@ -1,0 +1,157 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #1f3347;
+  color: #1c2b3a;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.sala {
+  width: min(100% - 2rem, 70rem);
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #f7f4ec;
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 1.5rem;
+  color: #5b6b7a;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.tarjeta {
+  flex: 1 1 12rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #dcd6c8;
+  border-radius: 6px;
+}
+
+.etiqueta {
+  font-size: 0.85rem;
+  color: #5b6b7a;
+}
+
+.numero {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1f5f8b;
+}
+
+.numero.ganadas {
+  color: #2e7d32;
+}
+
+.numero.perdidas {
+  color: #c62828;
+}
+
+.detalle {
+  font-size: 0.8rem;
+  color: #5b6b7a;
+}
+
+.boton-principal {
+  flex: 1 1 12rem;
+  padding: 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #2e7d32;
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.boton-principal:hover {
+  background: #23612a;
+}
+
+.mensaje {
+  min-height: 1.2rem;
+  color: #c62828;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th {
+  padding: 0.6rem;
+  background: #1f3347;
+  color: #fff;
+  font-weight: normal;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+td {
+  padding: 0.6rem;
+  border-bottom: 1px solid #e6e1d6;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.estado.ganada {
+  background: #c8e6c9;
+}
+
+.estado.perdida {
+  background: #ffcdd2;
+}
+
+.estado.en-combate {
+  background: #ffe0b2;
+}
+
+.estado.en-preparacion {
+  background: #e0e0e0;
+}
+
+.boton-entrar {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+  background: #1f5f8b;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.boton-entrar:hover {
+  background: #174a6c;
+}

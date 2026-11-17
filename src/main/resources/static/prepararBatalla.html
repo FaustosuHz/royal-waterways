@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preparar una nueva batalla</title>
+  <link rel="stylesheet" href="/sala.css">
+  <link rel="stylesheet" href="/prepararBatalla.css">
+</head>
+
+<body>
+  <main class="sala">
+    <a class="volver" href="/">&lsaquo; Volver a la sala de operaciones</a>
+    <header>
+      <h1>Preparar una nueva batalla</h1>
+      <p class="subtitulo">Configura el escenario, tu flota y la táctica del oponente.</p>
+    </header>
+
+    <p id="mensaje" class="mensaje" aria-live="polite"></p>
+
+    <section class="columnas">
+      <div class="panel">
+        <h2>Lugar del combate</h2>
+        <label for="nombre">Nombre del combate</label>
+        <input id="nombre" type="text">
+
+        <label for="tactica">Táctica de juego del oponente</label>
+        <select id="tactica"></select>
+      </div>
+
+      <div class="panel">
+        <h2>Océano</h2>
+        <label for="horizontales">Celdas horizontales (ancho)</label>
+        <input id="horizontales" type="number" value="10" min="6" max="12">
+        <span class="ayuda">Mínimo: 6</span>
+
+        <label for="verticales">Celdas verticales (alto)</label>
+        <input id="verticales" type="number" value="10" min="6" max="12">
+        <span class="ayuda">Mínimo: 6</span>
+      </div>
+
+      <div class="panel">
+        <h2>Flota</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo de barco</th>
+              <th>Tamaño (celdas)</th>
+              <th>Cantidad (0 - 6)</th>
+            </tr>
+          </thead>
+          <tbody id="tiposBarco"></tbody>
+        </table>
+        <p class="ayuda">Ingrese una cantidad entre 0 y 6 para cada tipo de barco.</p>
+        <button id="continuar" type="button" class="boton-principal">Continuar &rsaquo;</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import dispatcher from "./CommandDispatcher.js";
+
+    const mensaje = document.getElementById("mensaje");
+
+    const view = dispatcher.registerView("prepararBatalla", {
+      urlInicio: "/prepararBatalla/vistaConectada",
+      onError: () => {
+        mensaje.textContent = "Ocurrió un error en el servidor";
+      },
+      onException: (texto) => {
+        mensaje.textContent = texto;
+      }
+    });
+
+    view.handler("tacticas", (tacticas) => {
+      const select = document.getElementById("tactica");
+      select.replaceChildren();
+      tacticas.forEach((tactica, posicion) => {
+        const opcion = document.createElement("option");
+        opcion.value = posicion;
+        opcion.textContent = tactica.nombre;
+        select.appendChild(opcion);
+      });
+    });
+
+    view.handler("tiposBarco", (tipos) => {
+      const cuerpo = document.getElementById("tiposBarco");
+      cuerpo.replaceChildren();
+      tipos.forEach((tipo) => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td>${tipo.nombre}</td>
+          <td>${tipo.tamanio}</td>
+          <td><input type="number" value="0" min="0" max="6" data-tipo="${tipo.nombre}"></td>
+        `;
+        cuerpo.appendChild(fila);
+      });
+    });
+
+    view.handler("batallaCreada", (direccion) => {
+      window.location.href = "/" + direccion;
+    });
+
+    document.getElementById("continuar").addEventListener("click", () => {
+      mensaje.textContent = "";
+      if ([...document.querySelectorAll("input[type=number]")].some((campo) => campo.value === "")) {
+        mensaje.textContent = "Debe indicar las celdas del océano y una cantidad para cada tipo de barco";
+        return;
+      }
+      const datos = new URLSearchParams();
+      datos.append("lugar", document.getElementById("nombre").value);
+      datos.append("posTactica", document.getElementById("tactica").value);
+      datos.append("horizontales", document.getElementById("horizontales").value);
+      datos.append("verticales", document.getElementById("verticales").value);
+      document.querySelectorAll("[data-tipo]").forEach((campo) => {
+        datos.append("cantidades", campo.value);
+      });
+      dispatcher.submit("/prepararBatalla/crear", datos.toString());
+    });
+
+    dispatcher.startView(view);
+  </script>
+</body>
+
+</html>
