@@ -9,15 +9,37 @@ import com.n4c.batallanaval.modelo.Barco;
 import com.n4c.batallanaval.modelo.Batalla;
 import com.n4c.batallanaval.modelo.Celda;
 import com.n4c.batallanaval.modelo.Oceano;
+import com.n4c.batallanaval.observador.Observable;
+import com.n4c.batallanaval.observador.Observador;
+import com.n4c.batallanaval.utils.ConexionNavegador;
+import org.springframework.context.annotation.Scope;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
-public class TableroController {
+@Scope("session")
+public class TableroController implements Observador {
 
-    @PostMapping("/inicializar")
+    private final ConexionNavegador conexionNavegador;
+    private Batalla batalla;
+    private int rondaVista;
+
+    public TableroController(ConexionNavegador conexion) {
+        this.conexionNavegador = conexion;
+    }
+
+    @GetMapping(value = "/tablero/registrarSSE", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter registrarSSE() {
+        conexionNavegador.conectarSSE();
+        return conexionNavegador.getConexionSSE();
+    }
+
+    @GetMapping("/inicializar")
     public Commands inicializar(int id) throws BatallaNavalException {
-        Batalla batalla = FachadaServicios.getInstancia().buscarBatalla(id);
+        observar(FachadaServicios.getInstancia().buscarBatalla(id));
         Commands commands = Commands.create(
                 new Command("inicializar", new InicializarDto(
                         batalla.getCeldasVerticales(),
@@ -65,6 +87,7 @@ public class TableroController {
     @PostMapping("/volverASala")
     public Commands volverASala(int id) throws BatallaNavalException {
         FachadaServicios.getInstancia().buscarBatalla(id);
+        dejarDeObservar();
         return Commands.create(new Command("irASala", "index.html"));
     }
 
@@ -72,7 +95,7 @@ public class TableroController {
     @PostMapping("/disparar")
     public Commands disparar(int id, int coordenadaVertical, int coordenadaHorizontal) throws BatallaNavalException {
         FachadaServicios fachada = FachadaServicios.getInstancia();
-        fachada.disparar(id, coordenadaVertical, coordenadaHorizontal);
+        fachada.disparar(id, rondaVista, coordenadaVertical, coordenadaHorizontal);
         Batalla batalla = fachada.buscarBatalla(id);
         Commands commands = Commands.create();
         agregarEncabezado(commands, batalla);
@@ -81,7 +104,34 @@ public class TableroController {
         return commands;
     }
 
+    private void observar(Batalla unaBatalla) {
+        dejarDeObservar();
+        batalla = unaBatalla;
+        batalla.agregarObservador(this);
+    }
+
+    private void dejarDeObservar() {
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+            batalla = null;
+        }
+    }
+
+    @Override
+    public void actualizar(Object evento, Observable origen) {
+        if (Batalla.Eventos.cambioEnBatalla.equals(evento)) {
+            Batalla batallaCambiada = (Batalla) origen;
+            Commands commands = Commands.create();
+            agregarEncabezado(commands, batallaCambiada);
+            agregarPreparacion(commands, batallaCambiada);
+            agregarAguasPropias(commands, batallaCambiada);
+            agregarAguasEnemigas(commands, batallaCambiada);
+            conexionNavegador.enviarJSON(commands);
+        }
+    }
+
     private void agregarEncabezado(Commands commands, Batalla batalla) {
+        rondaVista = batalla.getRonda();
         commands.add(new Command("mostrarMensaje", batalla.getLugar()));
         commands.add(new Command("ronda", batalla.getRonda()));
         commands.add(new Command("estado", batalla.getNombreEstado()));

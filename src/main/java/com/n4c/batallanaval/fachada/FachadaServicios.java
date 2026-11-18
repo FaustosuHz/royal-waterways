@@ -6,12 +6,14 @@ import com.n4c.batallanaval.modelo.Celda;
 import com.n4c.batallanaval.modelo.LineaFlota;
 import com.n4c.batallanaval.modelo.Tactica;
 import com.n4c.batallanaval.modelo.TipoBarco;
+import com.n4c.batallanaval.observador.Observable;
 import com.n4c.batallanaval.servicios.ServicioBatallas;
 import com.n4c.batallanaval.servicios.ServicioConfiguracion;
 
 import java.util.List;
 
-public class FachadaServicios {
+public class FachadaServicios extends Observable {
+    public enum Eventos{ cambioEnBatallas };
 
     private static FachadaServicios instancia;
 
@@ -56,6 +58,7 @@ public class FachadaServicios {
         List<LineaFlota> flota = servicioConfiguracion.armarFlota(cantidades);
         Batalla batalla = new Batalla(lugar, tactica, horizontales, verticales, flota);
         servicioBatallas.agregar(batalla);
+        avisar(Eventos.cambioEnBatallas);
         return batalla;
     }
 
@@ -67,8 +70,10 @@ public class FachadaServicios {
         return servicioBatallas.buscar(idBatalla);
     }
 
-    public Celda disparar(int idBatalla, int fila, int columna) throws BatallaNavalException {
-        return buscarBatalla(idBatalla).disparar(fila, columna);
+    public Celda disparar(int idBatalla, int rondaVista, int fila, int columna) throws BatallaNavalException {
+        Celda celda = buscarBatalla(idBatalla).disparar(rondaVista, fila, columna);
+        avisar(Eventos.cambioEnBatallas);
+        return celda;
     }
 
     public void ubicarBarco(int idBatalla, int fila, int columna) throws BatallaNavalException {
@@ -81,6 +86,7 @@ public class FachadaServicios {
 
     public void comenzarBatalla(int idBatalla) throws BatallaNavalException {
         buscarBatalla(idBatalla).comenzarBatalla();
+        avisar(Eventos.cambioEnBatallas);
     }
 
     public int cantidadGanadas() {

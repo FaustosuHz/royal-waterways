@@ -1,3 +1,7 @@
+// ============================================================
+// Manejo de: Configuración y ciclo de vida de vistas (ViewConfig)
+// ============================================================
+
 /**
  * ViewConfig - Configuración de ciclo de vida de una vista
  * Clase privada que encapsula handlers, URLs de inicio/cierre y error handlers
@@ -95,7 +99,7 @@ class ViewConfig {
 
     // Ejecutar URL de inicio
     if (this.urlInicio) {
-      this.dispatcher.submit(this.urlInicio, this.dataInicio || {});
+      this.dispatcher.submit(this.urlInicio, this.dataInicio || {}, 'GET');
     }
 
     // Registrar beforeunload
@@ -115,7 +119,7 @@ class ViewConfig {
   _finish() {
     // Ejecutar URL de cierre
     if (this.urlCierre) {
-      this.dispatcher.submit(this.urlCierre, {});
+      this.dispatcher.submit(this.urlCierre, {}, 'POST');
       this.urlCierre = null; // 1 vista = 1 cierre
     }
 
@@ -130,6 +134,10 @@ class ViewConfig {
     this.dispatcher.views.delete(this.viewName);
   }
 }
+
+// ============================================================
+// Manejo de: Dispatcher de comandos (CommandDispatcher)
+// ============================================================
 
 /**
  * CommandDispatcher - Sistema de dispatch minimalista
@@ -148,7 +156,13 @@ class CommandDispatcher {
     this.beforeUnloadRegistered = false;
     // Map de vistas activas (ViewConfig)
     this.views = new Map();
+    // Conexiones SSE compartidas: url -> { eventSource, suscriptores }
+    this.conexionesSSE = new Map();
   }
+
+  // ============================================================
+  // Manejo de: Registro de handlers
+  // ============================================================
 
   /**
    * Registra múltiples funciones a la vez con sus handlers de error
@@ -198,6 +212,10 @@ class CommandDispatcher {
   clearAll() {
     this.contexts.clear();
   }
+
+  // ============================================================
+  // Manejo de: Vistas
+  // ============================================================
 
   /**
    * Registra una nueva vista con configuración de ciclo de vida
@@ -251,6 +269,10 @@ class CommandDispatcher {
   finishView(viewConfig) {
     viewConfig._finish();
   }
+
+  // ============================================================
+  // Manejo de: Cierre de vistas y cleanup
+  // ============================================================
 
   /**
    * Envía una notificación de cierre usando sendBeacon (garantiza llegada al servidor)
@@ -364,25 +386,117 @@ class CommandDispatcher {
     }
   }
 
+  // ============================================================
+  // Manejo de: Conexiones SSE
+  // ============================================================
+
   /**
-   * Procesa un objeto Commands del backend
-   * @param {Object} data - Objeto con propiedad commands: { commands: [...] }
+   * Conecta a un endpoint SSE y procesa los comandos recibidos.
+   * El CommandDispatcher es el único que gestiona las conexiones SSE: la ventana
+   * principal mantiene una sola conexión por URL y las vistas cargadas en iframes
+   * (mismo origen) se suscriben a esa conexión en lugar de abrir otra.
+   * La conexión se cierra cuando se cierra la última vista suscripta.
+   * @param {string} url - URL del endpoint SSE
+   * @returns {EventSource} - Instancia de EventSource (compartida)
    */
-  processCommands(data) {
-    if (!data?.commands || !Array.isArray(data.commands)) {
-      console.error('Respuesta no cumple contrato Commands. Esperado: { commands: [...] }, recibido:', data);
-      return;
-    }
-    this._processCommands(data.commands);
+  connectSSE(url) {
+    const raiz = this._dispatcherRaiz();
+    const eventSource = raiz._suscribirSSE(url, this);
+
+    // Registrar cleanup automático al cerrar la vista
+    this.addCleanupCallback(() => {
+      raiz._desuscribirSSE(url, this);
+    });
+
+    return eventSource;
   }
+
+  /**
+   * Devuelve el dispatcher de la ventana principal (o este, si no hay otro accesible)
+   * @private
+   */
+  _dispatcherRaiz() {
+    try {
+      const raiz = window.top.CommandDispatcher;
+      if (window.top !== window && raiz && typeof raiz._suscribirSSE === 'function') {
+        return raiz;
+      }
+    } catch (e) {
+      // ventana principal de otro origen: no se puede compartir la conexión
+    }
+    return this;
+  }
+
+  /**
+   * Suscribe un dispatcher a la conexión SSE de la URL, abriéndola si no existe
+   * @private
+   */
+  _suscribirSSE(url, dispatcher) {
+    let conexion = this.conexionesSSE.get(url);
+
+    if (!conexion) {
+      const eventSource = new EventSource(url);
+      conexion = { eventSource, suscriptores: new Set() };
+
+      eventSource.onmessage = (event) => {
+        let data;
+        try {
+          data = JSON.parse(event.data);
+        } catch (e) {
+          console.error('Error procesando mensaje SSE:', e);
+          return;
+        }
+        if (!data.commands || !Array.isArray(data.commands)) return;
+
+        conexion.suscriptores.forEach(suscriptor => {
+          try {
+            suscriptor._processCommands(data.commands);
+          } catch (e) {
+            // la vista suscripta ya no existe (por ejemplo, un iframe que se descargó)
+            console.error('Error entregando mensaje SSE a una vista:', e);
+            conexion.suscriptores.delete(suscriptor);
+          }
+        });
+      };
+
+      eventSource.onerror = (error) => {
+        console.error('Error en conexión SSE:', error);
+      };
+
+      this.conexionesSSE.set(url, conexion);
+    }
+
+    conexion.suscriptores.add(dispatcher);
+    return conexion.eventSource;
+  }
+
+  /**
+   * Quita un dispatcher de la conexión SSE y la cierra si no quedan suscriptores
+   * @private
+   */
+  _desuscribirSSE(url, dispatcher) {
+    const conexion = this.conexionesSSE.get(url);
+    if (!conexion) return;
+
+    conexion.suscriptores.delete(dispatcher);
+    if (conexion.suscriptores.size === 0) {
+      conexion.eventSource.close();
+      this.conexionesSSE.delete(url);
+    }
+  }
+
+  // ============================================================
+  // Manejo de: Envío de peticiones al backend
+  // ============================================================
 
   /**
    * Ejecuta un submit al backend
    * @param {string} url - URL del endpoint
    * @param {Object|string} data - Datos a enviar
    */
-  async submit(url, data = {}) {
+  async submit(url, data = {}, method = 'POST') {
     let bodyData;
+    const httpMethod = (method || 'POST').toUpperCase();
     
     if (typeof data === 'string') {
       bodyData = data;
@@ -397,27 +511,37 @@ class CommandDispatcher {
     }
 
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
+      let fetchUrl = url;
+      const fetchOptions = {
+        method: httpMethod,
+        credentials: 'include'
+      };
+
+      if (httpMethod === 'GET') {
+        if (bodyData && bodyData.length > 0) {
+          fetchUrl += (fetchUrl.includes('?') ? '&' : '?') + bodyData;
+        }
+      } else {
+        fetchOptions.headers = {
           'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        credentials: 'include',
-        body: bodyData
-      });
+        };
+        fetchOptions.body = bodyData;
+      }
+
+      const response = await fetch(fetchUrl, fetchOptions);
 
       const status = response.status;
       const text = await response.text();
 
-      // Errores HTTP
-      if (status < 200 || status > 299) {
-        this._notifyError(status, text, url, bodyData);
-        return;
-      }
-
       // Excepciones de aplicación (status 299)
       if (status === 299) {
         this._notifyException(text);
+        return;
+      }
+
+      // Errores HTTP
+      if (status < 200 || status > 299) {
+        this._notifyError(status, text, fetchUrl, bodyData);
         return;
       }
 
@@ -443,6 +567,22 @@ class CommandDispatcher {
     } catch (error) {
       this._notifyError(0, error.message, url, bodyData);
     }
+  }
+
+  // ============================================================
+  // Manejo de: Procesamiento de comandos
+  // ============================================================
+
+  /**
+   * Procesa un objeto Commands del backend
+   * @param {Object} data - Objeto con propiedad commands: { commands: [...] }
+   */
+  processCommands(data) {
+    if (!data?.commands || !Array.isArray(data.commands)) {
+      console.error('Respuesta no cumple contrato Commands. Esperado: { commands: [...] }, recibido:', data);
+      return;
+    }
+    this._processCommands(data.commands);
   }
 
   /**
@@ -485,6 +625,10 @@ class CommandDispatcher {
       }
     });
   }
+
+  // ============================================================
+  // Manejo de: Errores y excepciones
+  // ============================================================
 
   /**
    * Notifica error HTTP a los contextos que tengan handlers
@@ -537,6 +681,10 @@ class CommandDispatcher {
     }
   }
 }
+
+// ============================================================
+// Manejo de: Instancia única y exportación
+// ============================================================
 
 // Crear y exportar instancia única (singleton)
 const dispatcher = new CommandDispatcher();
