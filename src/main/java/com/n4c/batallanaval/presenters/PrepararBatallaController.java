@@ -5,6 +5,7 @@ import com.n4c.batallanaval.dtos.TipoBarcoDto;
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
 import com.n4c.batallanaval.fachada.FachadaServicios;
 import com.n4c.batallanaval.modelo.Batalla;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,7 +17,7 @@ import java.util.List;
 @RequestMapping("/prepararBatalla")
 public class PrepararBatallaController {
 
-    @PostMapping("/vistaConectada")
+    @GetMapping("/vistaConectada")
     public Commands vistaConectada() {
         FachadaServicios fachada = FachadaServicios.getInstancia();
         return Commands.create(

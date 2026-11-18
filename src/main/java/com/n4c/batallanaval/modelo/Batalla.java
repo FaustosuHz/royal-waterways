@@ -1,12 +1,15 @@
 package com.n4c.batallanaval.modelo;
 
 import com.n4c.batallanaval.excepciones.BatallaNavalException;
+import com.n4c.batallanaval.observador.Observable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class Batalla {
+public class Batalla extends Observable {
+    public enum Eventos{ cambioEnBatalla };
+
     private static int ultimoId = 0;
 
     private int id;
@@ -188,18 +191,30 @@ public class Batalla {
 
     public void ubicarBarco(int fila, int columna) throws BatallaNavalException {
         estado.ubicarBarco(fila, columna);
+        avisar(Eventos.cambioEnBatalla);
     }
 
     public void cambiarOrientacion() throws BatallaNavalException {
         estado.cambiarOrientacion();
+        avisar(Eventos.cambioEnBatalla);
     }
 
     public void comenzarBatalla() throws BatallaNavalException {
         estado.comenzarBatalla();
+        avisar(Eventos.cambioEnBatalla);
     }
 
     public synchronized Celda disparar(int fila, int columna) throws BatallaNavalException {
-        return estado.disparar(fila, columna);
+        Celda celda = estado.disparar(fila, columna);
+        avisar(Eventos.cambioEnBatalla);
+        return celda;
+    }
+
+    public synchronized Celda disparar(int rondaVista, int fila, int columna) throws BatallaNavalException {
+        if (rondaVista != ronda) {
+            throw new BatallaNavalException("Otro jugador ya disparó en esta ronda");
+        }
+        return disparar(fila, columna);
     }
 
     protected void hacerUbicarBarco(int fila, int columna) throws BatallaNavalException {
