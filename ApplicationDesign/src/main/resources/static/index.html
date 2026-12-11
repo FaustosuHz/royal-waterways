@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala de Operaciones</title>
+  <link rel="stylesheet" href="/sala.css">
+</head>
+
+<body>
+  <main class="sala">
+    <header>
+      <h1>Sala de Operaciones</h1>
+      <p class="subtitulo">Supervisa. Planifica. Combate.</p>
+    </header>
+
+    <section class="resumen">
+      <div class="tarjeta">
+        <span class="etiqueta">Total de batallas ganadas</span>
+        <span id="ganadas" class="numero ganadas">0</span>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Total de batallas perdidas</span>
+        <span id="perdidas" class="numero perdidas">0</span>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Éxito de la campaña</span>
+        <span id="exito" class="numero">0%</span>
+      </div>
+      <button id="nuevaBatalla" type="button" class="boton-principal">+ Iniciar nueva batalla</button>
+    </section>
+
+    <p id="mensaje" class="mensaje" aria-live="polite"></p>
+
+    <section>
+      <h2>Listado de batallas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Lugar del combate</th>
+            <th>Dimensiones del océano</th>
+            <th>Estado</th>
+            <th>Integridad de la flota propia</th>
+            <th>Integridad de la flota enemiga</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="batallas"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script type="module">
+    import dispatcher from "./CommandDispatcher.js";
+
+    const clasesEstado = {
+      "En preparación": "en-preparacion",
+      "En combate": "en-combate",
+      "Ganada": "ganada",
+      "Perdida": "perdida"
+    };
+
+    const mensaje = document.getElementById("mensaje");
+
+    const view = dispatcher.registerView("salaOperaciones", {
+      urlInicio: "/salaOperaciones/vistaConectada",
+      onException: (texto) => {
+        mensaje.textContent = texto;
+      }
+    });
+
+    view.handler("salaOperaciones", (sala) => {
+      document.getElementById("ganadas").textContent = sala.ganadas;
+      document.getElementById("perdidas").textContent = sala.perdidas;
+      document.getElementById("exito").textContent = sala.exito + "%";
+
+      const cuerpo = document.getElementById("batallas");
+      cuerpo.replaceChildren();
+      sala.batallas.forEach((batalla) => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td>${batalla.lugar}</td>
+          <td>${batalla.dimensiones}</td>
+          <td><span class="estado ${clasesEstado[batalla.estado]}">${batalla.estado}</span></td>
+          <td>${batalla.integridadPropia}</td>
+          <td>${batalla.integridadEnemiga}</td>
+          <td><a class="boton-entrar" href="/tablero.html?id=${batalla.id}">Entrar &rsaquo;</a></td>
+        `;
+        cuerpo.appendChild(fila);
+      });
+    });
+
+    document.getElementById("nuevaBatalla").addEventListener("click", () => {
+      window.location.href = "/prepararBatalla.html";
+    });
+
+    dispatcher.startView(view);
+    dispatcher.connectSSE("/salaOperaciones/registrarSSE");
+  </script>
+</body>
+
+</html>

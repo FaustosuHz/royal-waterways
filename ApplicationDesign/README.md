@@ -1,0 +1,1 @@
+obligatorio diseño de aplicaciones
